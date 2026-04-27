@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frog Hop — Black History Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #F5A623;
+  --gold-dark: #C47D0E;
+  --green-dark: #1B4D2E;
+  --green-mid: #2E7D45;
+  --green-light: #4CAF6F;
+  --water-deep: #0A2A3A;
+  --water-mid: #0D3D5C;
+  --red: #E53935;
+  --cream: #FFF8E7;
+  --text-dark: #1A0A00;
+  --font-display: 'Fredoka One', cursive;
+  --font-body: 'Nunito', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  background: #060D06;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; width: 100%; max-width: 520px; margin: 0 auto; animation: fadeIn 0.35s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── START SCREEN ── */
+.start-card {
+  background: linear-gradient(160deg, #0E2A18 0%, #0A1F30 100%);
+  border: 2.5px solid var(--gold);
+  border-radius: 24px;
+  padding: 28px 24px 32px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 60px rgba(245,166,35,0.18);
+}
+.kente {
+  height: 9px; border-radius: 4px; margin-bottom: 20px;
+  background: repeating-linear-gradient(90deg,
+    #F5A623 0 12px, #E53935 12px 24px, #1B4D2E 24px 36px,
+    #F5A623 36px 48px, #2E7D45 48px 60px);
+}
+.game-title { font-family: var(--font-display); font-size: 40px; color: var(--gold); text-shadow: 0 3px 0 var(--gold-dark); text-align:center; }
+.game-sub { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: var(--green-light); text-align:center; text-transform:uppercase; margin-bottom: 18px; }
+.section-label { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); text-transform:uppercase; display:block; margin-bottom: 7px; }
+.name-input {
+  width: 100%; padding: 13px 16px;
+  background: rgba(255,255,255,0.07); border: 1.5px solid var(--gold);
+  border-radius: 11px; font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  color: var(--cream); outline: none; margin-bottom: 10px;
+  transition: background 0.2s;
+}
+.name-input:focus { background: rgba(245,166,35,0.1); }
+.name-input::placeholder { color: rgba(255,248,231,0.3); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.chip {
+  padding: 5px 11px; border-radius: 20px; cursor: pointer;
+  background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.35);
+  font-size: 12px; color: var(--gold); transition: all 0.15s;
+}
+.chip:hover { background: rgba(245,166,35,0.22); }
+
+/* ICON PICKER */
+.icon-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  margin-bottom: 18px;
+}
+.icon-opt {
+  aspect-ratio: 1; border-radius: 10px; font-size: 24px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  background: rgba(255,255,255,0.05); border: 2px solid transparent;
+  transition: all 0.15s;
+}
+.icon-opt:hover { background: rgba(255,255,255,0.12); transform: scale(1.08); }
+.icon-opt.selected { border-color: var(--gold); background: rgba(245,166,35,0.18); transform: scale(1.1); }
+
+/* DIFFICULTY */
+.diff-row { display: flex; gap: 8px; margin-bottom: 22px; }
+.diff-btn {
+  flex: 1; padding: 11px 6px; border-radius: 11px; cursor: pointer;
+  background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.12);
+  color: rgba(255,248,231,0.55); font-family: var(--font-body); font-size: 13px; font-weight: 700;
+  text-align: center; transition: all 0.18s;
+}
+.diff-btn small { display: block; font-size: 10px; margin-top: 2px; opacity: 0.7; }
+.diff-btn.active { border-color: var(--gold); background: rgba(245,166,35,0.14); color: var(--cream); }
+.diff-btn.active small { color: var(--gold); opacity: 1; }
+
+.play-btn {
+  width: 100%; padding: 15px; border: none; border-radius: 13px;
+  background: linear-gradient(135deg, #F5A623, #E8900A);
+  font-family: var(--font-display); font-size: 22px; color: var(--text-dark);
+  cursor: pointer; box-shadow: 0 4px 0 var(--gold-dark);
+  transition: all 0.18s;
+}
+.play-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--gold-dark); }
+.play-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-dark); }
+.err-msg { color: #FF6B6B; font-size: 12px; margin-top: 6px; display: none; }
+
+/* ── LOADING ── */
+.load-card {
+  background: linear-gradient(160deg, #0E2A18, #0A1F30);
+  border: 2.5px solid var(--gold); border-radius: 24px;
+  padding: 60px 28px; text-align: center;
+}
+.load-icon { font-size: 64px; display: block; animation: loadBob 0.75s infinite alternate; }
+@keyframes loadBob { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-18px) rotate(5deg); } }
+.load-title { font-family: var(--font-display); font-size: 26px; color: var(--gold); margin-top: 18px; }
+.load-sub { font-size: 13px; color: rgba(255,248,231,0.55); margin-top: 6px; }
+.dots::after { content:'.'; animation: dots 1.4s infinite; }
+@keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+
+/* ── GAME SCREEN ── */
+.game-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%; max-width: 520px; margin: 0 auto;
+  padding: 16px 12px;
+}
+
+/* HUD */
+.hud {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; margin-bottom: 12px;
+}
+.hud-name { font-family: var(--font-display); font-size: 20px; color: var(--gold); }
+.hud-lives { display: flex; gap: 4px; }
+.hud-life { font-size: 22px; transition: all 0.3s; }
+.hud-life.lost { filter: grayscale(1); opacity: 0.2; transform: scale(0.8); }
+.hud-q { background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.4); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--gold); }
+
+/* QUESTION BOX */
+.q-box {
+  width: 100%; background: var(--cream);
+  border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;
+}
+.q-cat { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--green-mid); text-transform: uppercase; margin-bottom: 5px; }
+.q-text { font-size: 15px; font-weight: 700; color: var(--text-dark); line-height: 1.5; }
+
+/* POND — vertical scrolling column */
+.pond-outer {
+  width: 100%; position: relative;
+  background: linear-gradient(180deg, #061520 0%, var(--water-deep) 40%, #082030 100%);
+  border-radius: 18px;
+  border: 2px solid rgba(245,166,35,0.25);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+/* Water shimmer lines */
+.pond-outer::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background: repeating-linear-gradient(180deg,
+    transparent 0px, transparent 28px,
+    rgba(255,255,255,0.025) 28px, rgba(255,255,255,0.025) 30px);
+}
+
+.pond-inner {
+  position: relative;
+  /* height is set by JS based on number of rows */
+  transition: height 0.5s ease;
+}
+
+/* Viewport that shows portion of pond */
+.pond-viewport {
+  overflow: hidden;
+  position: relative;
+  height: 480px; /* visible window */
+  transition: height 0.3s;
+}
+
+/* Shore labels */
+.shore-top, .shore-bottom {
+  position: absolute; left:0; right:0; height: 48px; z-index: 5;
+  display: flex; align-items:center; justify-content:center; gap: 8px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.shore-top { top: 0; background: linear-gradient(180deg, #1B4D2E, rgba(27,77,46,0)); color: #c8f0b0; }
+.shore-bottom { bottom: 0; background: linear-gradient(0deg, #1B4D2E, rgba(27,77,46,0)); color: #c8f0b0; }
+
+/* ROW of lily pads */
+.lily-row {
+  display: flex; justify-content: center; gap: 14px;
+  padding: 0 20px;
+  position: absolute; left: 0; right: 0;
+  /* top is set per row by JS */
+}
+
+/* Single lily pad */
+.lily-pad {
+  flex: 1; max-width: 140px; height: 72px;
+  border-radius: 50%; position: relative;
+  display: flex; align-items:center; justify-content:center;
+  cursor: pointer;
+  background: radial-gradient(ellipse at 38% 32%, #5DC97A, #2E9446 55%, #1A6630);
+  border: 2px solid rgba(255,255,255,0.12);
+  box-shadow: 0 5px 14px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.15);
+  transition: transform 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+}
+.lily-pad::after {
+  content:''; position:absolute; top:5px; left:50%; transform:translateX(-50%);
+  width:55%; height:2px; background:rgba(255,255,255,0.14); border-radius:2px;
+}
+.lily-pad:hover:not(.disabled) { transform: scale(1.07) translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+.lily-pad.disabled { cursor: default; }
+.lily-pad.correct { background: radial-gradient(ellipse at 38% 32%, #78FF9A, #2ECC54, #157A30); box-shadow: 0 0 22px rgba(78,255,120,0.55), 0 5px 14px rgba(0,0,0,0.4); }
+.lily-pad.wrong   { background: radial-gradient(ellipse at 38% 32%, #FF8A80, #E53935, #8B0000); box-shadow: 0 0 22px rgba(229,57,53,0.55), 0 5px 14px rgba(0,0,0,0.4); }
+.lily-pad.reveal  { background: radial-gradient(ellipse at 38% 32%, #78FF9A, #2ECC54, #157A30); box-shadow: 0 0 16px rgba(78,255,120,0.4); }
+.lily-pad.empty   { background: radial-gradient(ellipse at 38% 32%, #4DB86A, #267A3C, #144D25); cursor: default; }
+.lily-text {
+  font-size: 11.5px; font-weight: 700; color: #fff;
+  text-align: center; padding: 6px 7px; line-height: 1.25;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; z-index: 1; position:relative;
+}
+
+/* The player icon — absolutely positioned in pond-inner */
+.player-icon {
+  position: absolute;
+  font-size: 30px;
+  z-index: 20;
+  transition: left 0.45s cubic-bezier(0.4,0,0.2,1), top 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.4s, filter 0.4s;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+  pointer-events: none;
+}
+
+/* Ripple */
+.ripple {
+  position: absolute; border-radius: 50%;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  pointer-events: none; z-index: 8;
+  animation: rippleA 1.6s ease-out forwards;
+}
+@keyframes rippleA { 0%{transform:scale(0.2);opacity:0.8;} 100%{transform:scale(3);opacity:0;} }
+
+/* Bubbles when sinking */
+.bubble {
+  position: absolute; border-radius: 50%;
+  background: rgba(150,220,255,0.35); border: 1px solid rgba(150,220,255,0.5);
+  pointer-events: none; z-index: 9;
+  animation: bubbleRise linear forwards;
+}
+@keyframes bubbleRise { 0%{transform:translateY(0);opacity:0.8;} 100%{transform:translateY(-40px);opacity:0;} }
+
+/* FEEDBACK */
+.feedback-bar {
+  display: none; width:100%; border-radius: 12px;
+  padding: 13px 16px; margin-bottom: 12px;
+  animation: slideD 0.28s ease;
+}
+@keyframes slideD { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+.feedback-bar.fb-ok  { background: rgba(46,180,69,0.18); border: 1.5px solid #2EB445; }
+.feedback-bar.fb-bad { background: rgba(229,57,53,0.18); border: 1.5px solid #E53935; }
+.fb-title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+.fb-ok  .fb-title { color: #6EE889; }
+.fb-bad .fb-title { color: #FF6B6B; }
+.fb-fact { font-size: 13px; color: rgba(255,248,231,0.82); line-height: 1.5; }
+.next-btn {
+  margin-top: 9px; padding: 8px 18px; border: none; border-radius: 8px;
+  background: var(--gold); font-family: var(--font-body); font-size: 13px; font-weight: 800;
+  color: var(--text-dark); cursor: pointer; transition: all 0.15s;
+}
+.next-btn:hover { background: #FFD700; transform: translateY(-1px); }
+
+/* PROGRESS */
+.prog-track { width:100%; background:rgba(0,0,0,0.4); border-radius:8px; height:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.08); }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--green-mid),var(--gold)); border-radius:8px; transition:width 0.55s cubic-bezier(0.4,0,0.2,1); }
+.prog-label { text-align:center; font-size:11px; font-weight:600; color:rgba(255,248,231,0.45); margin-top:5px; }
+
+/* ── WIN / OVER ── */
+.end-card {
+  border-radius: 24px; border: 2.5px solid var(--gold);
+  padding: 36px 24px; text-align:center;
+  background: linear-gradient(135deg,#1B4D2E,#0A2030);
+  position:relative; overflow:hidden;
+}
+.end-card.over { border-color:#E53935; background:linear-gradient(135deg,#2D0505,#0A1A1A); }
+.end-icon { font-size:62px; display:block; margin-bottom:8px; }
+.end-title { font-family:var(--font-display); font-size:42px; color:var(--gold); text-shadow:0 3px 0 var(--gold-dark); }
+.end-card.over .end-title { color:#FF6B6B; text-shadow:0 3px 0 #8B0000; }
+.end-sub { font-size:14px; color:rgba(255,248,231,0.75); margin:6px 0 18px; }
+.score-badge {
+  display:inline-block; border:2px solid var(--gold); border-radius:14px;
+  padding:14px 32px; margin-bottom:20px;
+  background:rgba(245,166,35,0.1);
+}
+.score-num { font-family:var(--font-display); font-size:46px; color:var(--gold); line-height:1; }
+.score-lbl { font-size:11px; font-weight:700; color:rgba(255,248,231,0.5); letter-spacing:0.1em; }
+.fact-box {
+  background:rgba(255,255,255,0.05); border:1px solid rgba(245,166,35,0.22);
+  border-radius:12px; padding:14px 16px; margin-bottom:20px; text-align:left;
+}
+.fact-box-title { font-size:10px; font-weight:800; letter-spacing:0.12em; color:var(--gold); text-transform:uppercase; margin-bottom:6px; }
+.fact-box-text { font-size:13px; color:rgba(255,248,231,0.8); line-height:1.6; }
+.replay-btn {
+  width:100%; padding:15px; border:none; border-radius:13px;
+  background:linear-gradient(135deg,#F5A623,#E8900A);
+  font-family:var(--font-display); font-size:21px; color:var(--text-dark);
+  cursor:pointer; box-shadow:0 4px 0 var(--gold-dark); transition:all 0.18s;
+}
+.replay-btn:hover { transform:translateY(-2px); }
+.end-card.over .replay-btn { background:linear-gradient(135deg,#E53935,#8B0000); color:#fff; box-shadow:0 4px 0 #4A0000; }
+.confetti-p { position:absolute; width:8px; height:8px; border-radius:2px; animation:cFall linear infinite; }
+@keyframes cFall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1;} 100%{transform:translateY(500px) rotate(720deg);opacity:0;} }
+</style>
+</head>
+<body>
+
+<!-- ══════ START ══════ -->
+<div class="screen active" id="s-start">
+  <div class="start-card">
+    <div class="kente"></div>
+    <div style="text-align:center;font-size:14px;margin-bottom:4px;">🌿🌍🌿</div>
+    <div class="game-title">Frog Hop!</div>
+    <div class="game-sub">Black History Quiz</div>
+
+    <label class="section-label">Who are we celebrating?</label>
+    <input class="name-input" id="inp-name" type="text" placeholder="e.g. Harriet Tubman, Thurgood Marshall…" maxlength="60"/>
+    <div class="chips">
+      <span class="chip" onclick="setName(this)">Harriet Tubman</span>
+      <span class="chip" onclick="setName(this)">Martin Luther King Jr.</span>
+      <span class="chip" onclick="setName(this)">Rosa Parks</span>
+      <span class="chip" onclick="setName(this)">Frederick Douglass</span>
+      <span class="chip" onclick="setName(this)">Maya Angelou</span>
+      <span class="chip" onclick="setName(this)">Thurgood Marshall</span>
+      <span class="chip" onclick="setName(this)">Sojourner Truth</span>
+      <span class="chip" onclick="setName(this)">Nelson Mandela</span>
+      <span class="chip" onclick="setName(this)">Barack Obama</span>
+      <span class="chip" onclick="setName(this)">Serena Williams</span>
+    </div>
+
+    <label class="section-label">Choose your icon</label>
+    <div class="icon-grid" id="icon-grid"></div>
+
+    <label class="section-label">Difficulty</label>
+    <div class="diff-row">
+      <button class="diff-btn" onclick="setDiff(this,5,'Easy')">Easy<small>🟢🟢🟢🟢🟢 5 lives</small></button>
+      <button class="diff-btn active" onclick="setDiff(this,3,'Medium')">Medium<small>🟢🟢🟢 3 lives</small></button>
+      <button class="diff-btn" onclick="setDiff(this,1,'Hard')">Hard<small>🟢 1 life</small></button>
+    </div>
+
+    <button class="play-btn" onclick="startGame()">Hop In! 🐸</button>
+    <div class="err-msg" id="err-msg">Please enter a name first.</div>
+  </div>
+</div>
+
+<!-- ══════ LOADING ══════ -->
+<div class="screen" id="s-loading">
+  <div class="load-card">
+    <span class="load-icon" id="load-icon">🐸</span>
+    <div class="load-title">Getting Ready<span class="dots"></span></div>
+    <div class="load-sub" id="load-sub">Researching your historical figure</div>
+  </div>
+</div>
+
+<!-- ══════ GAME ══════ -->
+<div class="screen" id="s-game">
+  <div class="game-wrap">
+    <div class="hud">
+      <div class="hud-name" id="hud-name">—</div>
+      <div class="hud-lives" id="hud-lives"></div>
+      <div class="hud-q" id="hud-q">Q 1/15</div>
+    </div>
+
+    <div class="feedback-bar" id="feedback-bar">
+      <div class="fb-title" id="fb-title"></div>
+      <div class="fb-fact" id="fb-fact"></div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+
+    <div class="q-box">
+      <div class="q-cat" id="q-cat">Category</div>
+      <div class="q-text" id="q-text">Loading…</div>
+    </div>
+
+    <!-- POND -->
+    <div class="pond-outer" id="pond-outer">
+      <div class="shore-top">🌿 FINISH 🌿</div>
+      <div class="pond-viewport" id="pond-viewport">
+        <div class="pond-inner" id="pond-inner">
+          <!-- rows injected by JS -->
+          <div class="player-icon" id="player-icon">🐸</div>
+        </div>
+      </div>
+      <div class="shore-bottom">🌿 START 🌿</div>
+    </div>
+
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-label" id="prog-label">Start hopping!</div>
+  </div>
+</div>
+
+<!-- ══════ WIN ══════ -->
+<div class="screen" id="s-win">
+  <div class="end-card" id="win-card">
+    <span class="end-icon">🏆</span>
+    <div class="end-title">You Made It!</div>
+    <div class="end-sub" id="win-sub">You crossed the pond!</div>
+    <div class="score-badge">
+      <div class="score-num" id="win-score">15/15</div>
+      <div class="score-lbl">CORRECT ANSWERS</div>
+    </div>
+    <div class="fact-box">
+      <div class="fact-box-title">🌟 Amazing Fact</div>
+      <div class="fact-box-text" id="win-fact">…</div>
+    </div>
+    <button class="replay-btn" onclick="resetGame()">Play Again! 🐸</button>
+  </div>
+</div>
+
+<!-- ══════ GAME OVER ══════ -->
+<div class="screen" id="s-over">
+  <div class="end-card over">
+    <span class="end-icon">💧</span>
+    <div class="end-title">You Sank!</div>
+    <div class="end-sub" id="over-sub">Out of lives!</div>
+    <div class="score-badge" style="border-color:#E53935;background:rgba(229,57,53,0.1);">
+      <div class="score-num" style="color:#FF6B6B;" id="over-score">0/15</div>
+      <div class="score-lbl" style="color:rgba(255,180,180,0.5);">CORRECT ANSWERS</div>
+    </div>
+    <div class="fact-box" style="border-color:rgba(229,57,53,0.25);">
+      <div class="fact-box-title" style="color:#FF6B6B;">💡 The Correct Answer Was…</div>
+      <div class="fact-box-text" id="over-fact">…</div>
+    </div>
+    <button class="replay-btn" onclick="resetGame()">Try Again! 🐸</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════
+//  CONFIG
+// ════════════════════════════
+const ICONS = ['🐸','🦋','⭐','🦅','✊','🌍','🎓','🎺','🦁','🌟','🏆','🌺','🦚','🎭','🌙','🔥','💎','🦊','🐦','🦜','🌻','🎵','🦋','🌈'];
+const ROW_H  = 110;   // px per lily-pad row
+const PAD_TOP = 52;   // shore top offset
+const PAD_BOT = 52;   // shore bottom offset
+const VIEW_H  = 440;  // visible viewport height
+
+// ════════════════════════════
+//  STATE
+// ════════════════════════════
+let G = {
+  name:'', icon:'🐸', diff:'Medium', maxLives:3, lives:3,
+  questions:[], curQ:0, score:0, funFact:'',
+  totalRows:0, rowsRevealed:0,
+  playerRow:0,   // row index player is on (0 = bottom start)
+  playerCol:1,   // column index (0,1,2)
+  waiting:false
+};
+
+// ════════════════════════════
+//  ICON GRID
+// ════════════════════════════
+(function buildIconGrid(){
+  const grid = document.getElementById('icon-grid');
+  ICONS.forEach((ic,i)=>{
+    const d = document.createElement('div');
+    d.className = 'icon-opt' + (i===0?' selected':'');
+    d.textContent = ic;
+    d.onclick = ()=>{
+      document.querySelectorAll('.icon-opt').forEach(x=>x.classList.remove('selected'));
+      d.classList.add('selected');
+      G.icon = ic;
+    };
+    grid.appendChild(d);
+  });
+})();
+
+// ════════════════════════════
+//  HELPERS
+// ════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+}
+function setName(el){ document.getElementById('inp-name').value=el.textContent; }
+function setDiff(el,lives,label){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  G.diff=label; G.maxLives=lives;
+}
+function renderLives(){
+  const d=document.getElementById('hud-lives'); d.innerHTML='';
+  for(let i=0;i<G.maxLives;i++){
+    const s=document.createElement('span');
+    s.className='hud-life'+(i>=G.lives?' lost':'');
+    s.textContent=G.icon||'🐸';
+    d.appendChild(s);
+  }
+}
+
+// ════════════════════════════
+//  POND LAYOUT
+//  Rows stack bottom→top.
+//  Row 0 = start (bottom), Row N = finish (top)
+//  Each row has 3 lily pads.
+//  We reveal rows as player progresses.
+// ════════════════════════════
+
+// Convert row index to top-offset within pond-inner (row 0 = bottom)
+function rowTop(rowIdx, totalRows){
+  // pond-inner total height
+  const innerH = PAD_TOP + totalRows*ROW_H + PAD_BOT;
+  // row 0 is near bottom
+  return innerH - PAD_BOT - (rowIdx+1)*ROW_H;
+}
+
+function buildPond(){
+  const total = G.questions.length;
+  G.totalRows = total + 1; // +1 for start row (empty pads)
+  G.rowsRevealed = 1;      // start row always visible
+
+  const inner = document.getElementById('pond-inner');
+  const innerH = PAD_TOP + G.totalRows * ROW_H + PAD_BOT;
+  inner.style.height = innerH + 'px';
+  // remove old rows
+  inner.querySelectorAll('.lily-row').forEach(r=>r.remove());
+
+  // Build start row (empty pads, no text)
+  const startRow = makeRow(0, null, null);
+  inner.appendChild(startRow);
+
+  // Place player icon at bottom center
+  positionPlayer(0, 1, true);
+}
+
+function makeRow(rowIdx, question, choiceLabels){
+  // choiceLabels = array of 3 strings, or null for empty
+  const row = document.createElement('div');
+  row.className = 'lily-row';
+  row.id = 'row-'+rowIdx;
+  row.style.top = rowTop(rowIdx, G.totalRows)+'px';
+
+  for(let c=0;c<3;c++){
+    const pad = document.createElement('div');
+    pad.className = 'lily-pad' + (choiceLabels?'':' empty');
+    pad.id = 'pad-'+rowIdx+'-'+c;
+
+    if(choiceLabels){
+      const lbl = document.createElement('div');
+      lbl.className = 'lily-text';
+      lbl.textContent = choiceLabels[c];
+      pad.appendChild(lbl);
+      const col = c; // capture
+      pad.onclick = ()=>handlePick(rowIdx, col, pad);
+    }
+    row.appendChild(pad);
+  }
+  return row;
+}
+
+function revealNextRow(){
+  // The next question to show is G.curQ
+  if(G.curQ >= G.questions.length) return;
+  const q = G.questions[G.curQ];
+  const rowIdx = G.curQ + 1; // row 0 is start, questions start at row 1
+  const row = makeRow(rowIdx, q, q.choices);
+  document.getElementById('pond-inner').appendChild(row);
+  G.rowsRevealed++;
+}
+
+// ════════════════════════════
+//  PLAYER POSITIONING
+// ════════════════════════════
+function padCenter(rowIdx, colIdx){
+  const inner = document.getElementById('pond-inner');
+  const pad = document.getElementById('pad-'+rowIdx+'-'+colIdx);
+  if(!pad) return {x:50,y:50};
+  const innerRect = inner.getBoundingClientRect();
+  const padRect = pad.getBoundingClientRect();
+  const x = padRect.left - innerRect.left + padRect.width/2;
+  const y = padRect.top  - innerRect.top  + padRect.height/2;
+  return {x, y};
+}
+
+function positionPlayer(rowIdx, colIdx, instant){
+  const icon = document.getElementById('player-icon');
+  const {x,y} = padCenter(rowIdx, colIdx);
+  if(instant){
+    icon.style.transition='none';
+    icon.style.left=x+'px';
+    icon.style.top=y+'px';
+    icon.textContent = G.icon;
+    void icon.offsetWidth;
+    icon.style.transition='left 0.45s cubic-bezier(0.4,0,0.2,1), top 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.4s, filter 0.4s';
+  } else {
+    icon.style.left=x+'px';
+    icon.style.top=y+'px';
+  }
+  G.playerRow=rowIdx; G.playerCol=colIdx;
+}
+
+function scrollToPond(rowIdx){
+  // Scroll pond-viewport so the target row is visible
+  const viewport = document.getElementById('pond-viewport');
+  const inner = document.getElementById('pond-inner');
+  const innerH = parseInt(inner.style.height)||0;
+  const top = rowTop(rowIdx, G.totalRows);
+  // We want this row roughly in center of viewport
+  const targetScroll = top - VIEW_H/2 + ROW_H/2;
+  const maxScroll = innerH - VIEW_H;
+  const clamp = Math.max(0, Math.min(maxScroll, targetScroll));
+  viewport.scrollTo({top: clamp, behavior:'smooth'});
+}
+
+function spawnRipple(rowIdx, colIdx){
+  const inner = document.getElementById('pond-inner');
+  const {x,y} = padCenter(rowIdx, colIdx);
+  const r = document.createElement('div');
+  r.className='ripple';
+  r.style.left=(x-20)+'px';
+  r.style.top=(y-20)+'px';
+  r.style.width='40px'; r.style.height='40px';
+  inner.appendChild(r);
+  setTimeout(()=>r.remove(), 1700);
+}
+
+function spawnBubbles(rowIdx, colIdx){
+  const inner = document.getElementById('pond-inner');
+  const {x,y} = padCenter(rowIdx, colIdx);
+  for(let i=0;i<5;i++){
+    const b=document.createElement('div');
+    b.className='bubble';
+    const sz=6+Math.random()*10;
+    b.style.width=sz+'px'; b.style.height=sz+'px';
+    b.style.left=(x-sz/2+Math.random()*20-10)+'px';
+    b.style.top=(y+Math.random()*10)+'px';
+    b.style.animationDuration=(0.8+Math.random()*0.8)+'s';
+    b.style.animationDelay=(Math.random()*0.4)+'s';
+    inner.appendChild(b);
+    setTimeout(()=>b.remove(), 1600);
+  }
+}
+
+// ════════════════════════════
+//  QUESTION UI
+// ════════════════════════════
+function renderQuestion(){
+  const q = G.questions[G.curQ];
+  document.getElementById('q-cat').textContent  = q.category||'Question';
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('hud-q').textContent  = 'Q '+(G.curQ+1)+'/'+G.questions.length;
+
+  const pct = (G.curQ/G.questions.length)*100;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent='Pad '+(G.curQ+1)+' of '+G.questions.length+' — keep hopping!';
+
+  document.getElementById('feedback-bar').style.display='none';
+  document.getElementById('feedback-bar').className='feedback-bar';
+
+  // Reveal the next row of pads
+  revealNextRow();
+
+  // Scroll down to show those new pads
+  const targetRow = G.curQ + 1;
+  setTimeout(()=>scrollToPond(targetRow), 80);
+
+  G.waiting=false;
+}
+
+// ════════════════════════════
+//  ANSWER HANDLER
+// ════════════════════════════
+function handlePick(rowIdx, colIdx, padEl){
+  if(G.waiting) return;
+  G.waiting = true;
+
+  // Disable all pads in this row
+  const row = document.getElementById('row-'+rowIdx);
+  row.querySelectorAll('.lily-pad').forEach(p=>{p.onclick=null; p.classList.add('disabled');});
+
+  // Step 1: jump icon to chosen pad
+  positionPlayer(rowIdx, colIdx, false);
+  scrollToPond(rowIdx);
+
+  const q = G.questions[G.curQ];
+  const correct = colIdx === q.correctIndex;
+
+  setTimeout(()=>{
+    if(correct){
+      padEl.classList.add('correct');
+      G.score++;
+      spawnRipple(rowIdx, colIdx);
+
+      // Show feedback
+      showFeedback(true, q);
+    } else {
+      padEl.classList.add('wrong');
+      // reveal correct
+      document.getElementById('pad-'+rowIdx+'-'+q.correctIndex)?.classList.add('reveal');
+
+      G.lives--;
+      renderLives();
+
+      if(G.lives<=0){
+        spawnBubbles(rowIdx, colIdx);
+        sinkPlayer(rowIdx, colIdx);
+        setTimeout(()=>gameOver(q), 1600);
+        return;
+      }
+
+      // sink then reappear on empty start-row pad
+      spawnBubbles(rowIdx, colIdx);
+      sinkPlayer(rowIdx, colIdx);
+
+      setTimeout(()=>{
+        resurface(colIdx);
+        showFeedback(false, q);
+      }, 1200);
+    }
+  }, 520); // wait for hop animation
+}
+
+function sinkPlayer(rowIdx, colIdx){
+  const icon = document.getElementById('player-icon');
+  const {x,y} = padCenter(rowIdx, colIdx);
+  icon.style.opacity='0';
+  icon.style.filter='blur(4px) grayscale(1)';
+  icon.style.top=(y+30)+'px';
+}
+
+function resurface(col){
+  // reappear on the start pad (row 0, same col)
+  const icon = document.getElementById('player-icon');
+  icon.style.transition='none';
+  icon.style.filter='drop-shadow(0 4px 6px rgba(0,0,0,0.6))';
+  icon.style.opacity='0';
+  const {x,y}=padCenter(0,col);
+  icon.style.left=x+'px';
+  icon.style.top=y+'px';
+  void icon.offsetWidth;
+  icon.style.transition='left 0.45s cubic-bezier(0.4,0,0.2,1), top 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.4s, filter 0.4s';
+  icon.style.opacity='1';
+  G.playerRow=0; G.playerCol=col;
+  scrollToPond(1);
+}
+
+function showFeedback(correct, q){
+  const fb=document.getElementById('feedback-bar');
+  fb.className='feedback-bar '+(correct?'fb-ok':'fb-bad');
+  document.getElementById('fb-title').textContent = correct ? '🎉 Correct!' : '💧 Oops! You sank…';
+  document.getElementById('fb-fact').textContent = correct
+    ? q.fact
+    : 'The correct answer was "'+q.choices[q.correctIndex]+'". '+q.fact;
+  fb.style.display='block';
+}
+
+function nextQuestion(){
+  G.curQ++;
+  if(G.curQ>=G.questions.length){ winGame(); return; }
+
+  // Reset player to bottom
+  positionPlayer(0, 1, true);
+  renderQuestion();
+}
+
+// ════════════════════════════
+//  WIN / LOSE
+// ════════════════════════════
+function winGame(){
+  document.getElementById('win-score').textContent=G.score+'/'+G.questions.length;
+  document.getElementById('win-sub').textContent='Outstanding knowledge of '+G.name+'!';
+  document.getElementById('win-fact').textContent=G.funFact||'You are a Black history champion!';
+  addConfetti('win-card');
+  showScreen('win');
+}
+
+function gameOver(q){
+  document.getElementById('over-score').textContent=G.score+'/'+G.questions.length;
+  document.getElementById('over-sub').textContent='You answered '+G.score+' correctly about '+G.name+'. Keep studying!';
+  document.getElementById('over-fact').textContent='"'+q.choices[q.correctIndex]+'" — '+(q.fact||'');
+  showScreen('over');
+}
+
+function addConfetti(parentId){
+  const p=document.getElementById(parentId);
+  const colors=['#F5A623','#E53935','#2E7D45','#FFD700','#1565A0'];
+  for(let i=0;i<28;i++){
+    const c=document.createElement('div');
+    c.className='confetti-p';
+    c.style.left=Math.random()*100+'%';
+    c.style.top='-10px';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2+Math.random()*3)+'s';
+    c.style.animationDelay=(Math.random()*2)+'s';
+    p.appendChild(c);
+  }
+}
+
+function resetGame(){
+  document.querySelectorAll('.confetti-p').forEach(c=>c.remove());
+  document.getElementById('pond-inner').querySelectorAll('.lily-row,.ripple,.bubble').forEach(e=>e.remove());
+  Object.assign(G,{questions:[],curQ:0,score:0,lives:0,waiting:false,rowsRevealed:0});
+  document.getElementById('inp-name').value='';
+  showScreen('start');
+}
+
+// ════════════════════════════
+//  AI FETCH
+// ════════════════════════════
+async function fetchQuestions(name){
+  const prompt=`You are a Black History Month educator. Generate exactly 15 multiple choice quiz questions about ${name}.
+
+STRICT RULES:
+- All questions must be about ${name} specifically — a Black historical figure
+- Cover: early life, education, activism, career, major achievements, famous quotes, historical impact, legacy
+- Each question has EXACTLY 3 answer choices (short, under 8 words each)
+- Only ONE correct answer per question
+- Wrong answers must be plausible but clearly wrong on reflection
+- Include a 1-2 sentence educational "fact" explaining the correct answer
+- Vary difficulty (easy/medium/hard mix)
+
+Return ONLY a valid JSON object with NO markdown fences, NO extra text:
+{
+  "person": "${name}",
+  "funFact": "One remarkable overall fact about ${name} in 1-2 sentences.",
+  "questions": [
+    {
+      "category": "Early Life",
+      "question": "Question text here?",
+      "choices": ["Choice A text", "Choice B text", "Choice C text"],
+      "correctIndex": 0,
+      "fact": "Brief 1-2 sentence explanation of the correct answer."
+    }
+  ]
+}`;
+
+  const res = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:3500,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  if(!res.ok) throw new Error('API '+res.status);
+  const data = await res.json();
+  const raw = data.content.map(b=>b.text||'').join('');
+  const clean = raw.replace(/```json\s*/gi,'').replace(/```\s*/gi,'').trim();
+  const parsed = JSON.parse(clean);
+  if(!parsed.questions||parsed.questions.length<10) throw new Error('Too few questions returned');
+  return parsed;
+}
+
+// ════════════════════════════
+//  START
+// ════════════════════════════
+async function startGame(){
+  const name = document.getElementById('inp-name').value.trim();
+  if(!name){ document.getElementById('err-msg').style.display='block'; return; }
+  document.getElementById('err-msg').style.display='none';
+  G.name=name;
+  G.lives=G.maxLives;
+  G.score=0; G.curQ=0; G.waiting=false;
+
+  document.getElementById('load-icon').textContent=G.icon;
+  document.getElementById('load-sub').textContent='Researching '+name+'…';
+  showScreen('loading');
+
+  try{
+    const result = await fetchQuestions(name);
+    G.questions = result.questions.slice(0,15);
+    G.funFact   = result.funFact||'';
+
+    document.getElementById('hud-name').textContent=name;
+    document.getElementById('player-icon').textContent=G.icon;
+    renderLives();
+
+    // Set viewport height
+    document.getElementById('pond-viewport').style.height=VIEW_H+'px';
+
+    buildPond();
+    showScreen('game');
+
+    // Short delay then reveal first question row
+    setTimeout(()=>renderQuestion(), 300);
+  } catch(e){
+    console.error(e);
+    document.getElementById('load-sub').textContent='Error: '+e.message+'. Please try again.';
+    setTimeout(()=>showScreen('start'),3000);
+  }
+}
+</script>
+</body>
+</html>
